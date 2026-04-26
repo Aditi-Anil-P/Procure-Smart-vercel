@@ -23,8 +23,9 @@ from dual_compare import generate_dual_compare_chart
 from weighted_compare import generate_weighted_compare_chart
 # ===== App setup =====
 app = Flask(__name__)
+app.instance_path = '/tmp'
 app.config['SECRET_KEY'] = 'replace_this_with_a_secure_random_secret'  # keep constant
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////tmp/database.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Custom Jinja2 filter to get filename from full path
@@ -451,7 +452,7 @@ def weighted_compare():
                 max_score=max_score
             )
             chart_url = url_for("serve_graph", filename=chart_file)
-            
+
         except Exception as e:
             flash(str(e), "danger")
 
