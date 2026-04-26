@@ -11,9 +11,8 @@ from single_compare import detect_valid_data, extract_numeric_headers, _detect_l
 
 logging.basicConfig(level=logging.INFO)
 
-GRAPH_FOLDER = os.path.join('static', 'graphs')
+GRAPH_FOLDER = '/tmp/graphs'
 os.makedirs(GRAPH_FOLDER, exist_ok=True)
-
 
 def generate_dual_compare_chart(file_path, param1, param2,
                                 min1=None, max1=None,

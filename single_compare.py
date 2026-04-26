@@ -10,9 +10,8 @@ from chart_utils import save_chart_metadata
 
 logging.basicConfig(level=logging.INFO)
 
-GRAPH_FOLDER = os.path.join('static', 'graphs')
+GRAPH_FOLDER = '/tmp/graphs'
 os.makedirs(GRAPH_FOLDER, exist_ok=True)
-
 
 def detect_valid_data(file_path):
     """

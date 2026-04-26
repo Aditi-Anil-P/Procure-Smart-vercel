@@ -2,8 +2,9 @@
 import os
 import logging
 from flask import (
-    Flask, render_template, request, redirect, url_for, flash, session
+    Flask, render_template, request, redirect, url_for, flash, session,send_from_directory
 )
+
 from werkzeug.utils import secure_filename
 
 # Importing auth blueprint and login_required decorator from auth.py
@@ -35,8 +36,8 @@ def basename_filter(path):
 
 # Create folders (project-root relative)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
-GRAPH_FOLDER = os.path.join(BASE_DIR, 'static', 'graphs')
+UPLOAD_FOLDER = '/tmp/uploads'
+GRAPH_FOLDER = '/tmp/graphs'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(GRAPH_FOLDER, exist_ok=True)
 
@@ -161,7 +162,7 @@ def dashboard():
         charts = Chart.query.filter_by(user_id=user_id)\
                             .order_by(Chart.created_at.desc())\
                             .limit(3).all()
-        latest = [f"/static/graphs/{c.filename}" for c in charts]
+        latest = [f"/graphs/{c.filename}" for c in charts]
 
     return render_template('dashboard.html', user={'name': user_name}, latest_charts=latest)
 
@@ -276,7 +277,7 @@ def single_compare():
                 min_value=scatter_min,
                 max_value=scatter_max
             )
-            chart_url = url_for('static', filename=f'graphs/{filename}')
+            chart_url = url_for('serve_graph', filename=filename)
             flash("Scatter plot generated successfully.", "success")
             return render_template('single_compare.html', headers=headers, chart_url=chart_url)
         except Exception as e:
@@ -293,7 +294,7 @@ def single_compare():
             min_value=min_value,
             max_value=max_value
         )
-        chart_url = url_for('static', filename=f'graphs/{filename}')
+        chart_url = url_for('serve_graph', filename=filename)
         flash("Bar chart generated successfully.", "success")
         return render_template('single_compare.html', headers=headers, chart_url=chart_url)
     except Exception as e:
@@ -364,7 +365,7 @@ def dual_compare():
                 min2=min2, max2=max2,
                 top_n=top_n
             )
-            chart_url = url_for('static', filename=f'graphs/{filename}')
+            chart_url = url_for('serve_graph', filename=filename)
             flash("Dual parameter chart generated successfully.", "success")
         except Exception as e:
             logging.exception("Error generating dual parameter chart")
@@ -449,8 +450,8 @@ def weighted_compare():
                 min_score=min_score,
                 max_score=max_score
             )
-            chart_url = url_for("static", filename=f"graphs/{chart_file}")
-
+            chart_url = url_for("serve_graph", filename=chart_file)
+            
         except Exception as e:
             flash(str(e), "danger")
 
@@ -461,6 +462,9 @@ def weighted_compare():
         chart_url=chart_url
     )
 
+@app.route('/graphs/<filename>')
+def serve_graph(filename):
+    return send_from_directory('/tmp/graphs', filename)
 
 # ===== Run app =====
 if __name__ == '__main__':

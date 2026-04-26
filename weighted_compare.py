@@ -11,7 +11,7 @@ from single_compare import detect_valid_data, _detect_label_column, apply_dark_t
 
 logging.basicConfig(level=logging.INFO)
 
-GRAPH_FOLDER = os.path.join("static", "graphs")
+GRAPH_FOLDER = '/tmp/graphs'
 os.makedirs(GRAPH_FOLDER, exist_ok=True)
 
 
